@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>2026 Tech Career Hub</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@1.86.0/dist/umd/lucide.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
         body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
@@ -39,14 +39,14 @@
     <!-- Main Navigation Bar -->
     <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 md:px-8">
-            <div class="flex justify-between items-center h-16">
+            <div class="flex flex-wrap justify-between items-center gap-3 py-3 md:h-16 md:py-0">
                 <div class="flex items-center gap-2 font-bold text-xl text-slate-800">
                     <div class="bg-blue-600 p-1.5 rounded-lg text-white">
                         <i data-lucide="compass" class="w-6 h-6"></i>
                     </div>
                     CareerPulse <span class="text-blue-600">2026</span>
                 </div>
-                <div class="flex items-center gap-4">
+                <div class="flex flex-wrap items-center gap-2 md:gap-4">
                     <div class="flex bg-slate-100 p-1 rounded-lg border border-slate-200">
                         <button onclick="setCurrency('USD')" id="btn-USD" class="px-3 py-1 text-xs font-bold rounded-md transition-all">Global ($)</button>
                         <button onclick="setCurrency('NGN')" id="btn-NGN" class="px-3 py-1 text-xs font-bold rounded-md transition-all">Nigeria (₦)</button>
@@ -332,6 +332,10 @@
             if(e.target.id === 'statModal') closeStatModal();
         });
 
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeStatModal();
+        });
+
         function render() {
             const title = document.getElementById('viewTitle');
             const desc = document.getElementById('viewDesc');
@@ -359,7 +363,7 @@
 
             const filtered = data[state.view].filter(item => {
                 const searchMatch = item.name.toLowerCase().includes(state.search.toLowerCase());
-                const growthMatch = state.growthFilter === 'all' || item.growth >= 25;
+                const growthMatch = state.growthFilter === 'all' || item.growth > 25;
                 return searchMatch && growthMatch;
             });
 
@@ -386,7 +390,7 @@
                         <td class="px-6 py-4 text-right text-[10px] text-slate-500 font-bold uppercase tracking-widest">${item.mode}</td>
                     </tr>
                 `;
-            }).join('');
+            }).join('') || `<tr><td colspan="4" class="px-6 py-12 text-center text-sm text-slate-400 font-medium">No roles match your filters.</td></tr>`;
 
             const selected = data[state.view].find(i => i.id === state.selectedId);
             const detailContainer = document.getElementById('detailSidebar');
@@ -397,7 +401,7 @@
                     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-8 animate-in sticky top-24 overflow-y-auto max-h-[80vh] custom-scrollbar">
                         <div class="flex justify-between items-start mb-6">
                             <div class="p-4 bg-slate-900 rounded-2xl text-white shadow-lg"><i data-lucide="${selected.icon}" class="w-6 h-6"></i></div>
-                            <span class="text-[10px] font-black px-3 py-1 rounded-full bg-blue-50 text-blue-600 uppercase tracking-widest">${state.level} Level</span>
+                            <span class="text-[10px] font-black px-3 py-1 rounded-full bg-blue-50 text-blue-600 uppercase tracking-widest">${{entry: 'Entry', mid: 'Mid', senior: 'Senior / Lead'}[state.level]} Level</span>
                         </div>
                         <h2 class="text-2xl font-black text-slate-900 mb-2 leading-tight">${selected.name}</h2>
                         <p class="text-slate-500 text-sm mb-6 leading-relaxed">${selected.description}</p>
@@ -422,6 +426,13 @@
                                 </div>
                             </div>
                             
+                            <div>
+                                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2"><i data-lucide="award" class="w-3 h-3"></i> Certifications</p>
+                                <div class="flex flex-wrap gap-2">
+                                    ${selected.roadmap.certifications.map(c => `<span class="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg border border-blue-100">${c}</span>`).join('')}
+                                </div>
+                            </div>
+
                             <div>
                                 <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Core Skills</p>
                                 <div class="flex flex-wrap gap-2">
